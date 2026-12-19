@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080A0F">
+  <meta name="description" content="CASEFORCE — симулятор открытия кейсов и апгрейда скинов CS2 с сохранением прогресса.">
+  <title>CASEFORCE — ВЫБИВАЙ ЛЕГЕНДЫ. СОБИРАЙ ИНВЕНТАРЬ МЕЧТЫ</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/cases.css">
+  <link rel="stylesheet" href="css/modes.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    .topup-modal {
+      position: relative;
+      width: min(480px, calc(100vw - 32px));
+      padding: 28px 26px 24px;
+      border-radius: 22px;
+      border: 1px solid rgba(163, 230, 53, 0.22);
+      background:
+        radial-gradient(120% 90% at 50% 0%, rgba(163, 230, 53, 0.14), transparent 55%),
+        linear-gradient(180deg, #121722 0%, #0b0f17 100%);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      color: #eef2f8;
+    }
+    .topup-modal__eyebrow {
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #a3e635;
+    }
+    .topup-modal__title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+    .topup-modal__sub {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #9aa6b8;
+    }
+    .topup-balance {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .topup-balance__label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8b96a8;
+    }
+    .topup-balance__value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffd76e;
+    }
+    .topup-lock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(163, 230, 53, 0.2);
+      background: rgba(163, 230, 53, 0.06);
+      color: #c9f7a4;
+    }
+    .topup-lock.is-locked {
+      border-color: rgba(255, 215, 110, 0.28);
+      background: rgba(255, 215, 110, 0.07);
+      color: #ffe7a6;
+    }
+    .topup-lock__label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .topup-lock__timer {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      color: #ffd76e;
+    }
+    .topup-lock__timer[hidden] {
+      display: none;
+    }
+    .topup-presets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .topup-preset {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+      color: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .topup-preset:hover,
+    .topup-preset:focus-visible {
+      transform: translateY(-2px);
+      border-color: rgba(163, 230, 53, 0.65);
+      background: linear-gradient(180deg, rgba(163, 230, 53, 0.16), rgba(163, 230, 53, 0.05));
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(163, 230, 53, 0.12);
+      outline: none;
+    }
+    .topup-preset:active {
+      transform: translateY(0) scale(0.985);
+    }
+    .topup-preset__amount {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .topup-preset__tier {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a3e635;
+    }
+    .topup-preset__status {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #93a0b4;
+    }
+    .topup-preset__status.is-timer {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffd76e;
+      font-variant-numeric: tabular-nums;
+    }
+    .topup-preset:disabled,
+    .topup-preset.is-cooldown {
+      cursor: not-allowed;
+      opacity: 0.72;
+      border-color: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+      box-shadow: none;
+      transform: none;
+    }
+    .topup-preset:disabled:hover,
+    .topup-preset.is-cooldown:hover {
+      transform: none;
+      border-color: rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.015));
+      box-shadow: none;
+    }
+    .promo-box {
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .promo-box__label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c6cfdd;
+    }
+    .promo-form {
+      display: flex;
+      gap: 8px;
+    }
+    .promo-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0a0e15;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .promo-input::placeholder {
+      color: #5f6b7d;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+    }
+    .promo-input:focus {
+      border-color: rgba(163, 230, 53, 0.7);
+      box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.14);
+    }
+    .promo-submit {
+      flex: 0 0 auto;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(163, 230, 53, 0.5);
+      background: linear-gradient(180deg, #b7f04a, #7fbf1f);
+      color: #0c1206;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .promo-submit:hover,
+    .promo-submit:focus-visible {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(163, 230, 53, 0.25);
+      filter: brightness(1.05);
+      outline: none;
+    }
+    .promo-submit:active {
+      transform: translateY(0);
+    }
+    .promo-hint {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #8b96a8;
+    }
+    .promo-hint b {
+      color: #d7ff8a;
+      letter-spacing: 0.04em;
+    }
+    .promo-msg {
+      margin: 10px 0 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .promo-msg--error {
+      color: #ffb4b4;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+    }
+    .promo-msg--success {
+      color: #c9f7a4;
+      background: rgba(163, 230, 53, 0.12);
+      border: 1px solid rgba(163, 230, 53, 0.3);
+    }
+    @media (max-width: 420px) {
+      .topup-modal { padding: 22px 16px 18px; }
+      .topup-presets { gap: 8px; }
+      .topup-preset { padding: 12px; }
+      .promo-form { flex-direction: column; }
+      .promo-submit { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-fx" aria-hidden="true">
+    <div class="bg-glow bg-glow--gold"></div>
+    <div class="bg-glow bg-glow--blue"></div>
+    <div class="bg-glow bg-glow--pink"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <button class="brand" type="button" data-action="switch-tab" data-tab="cases" aria-label="CASEFORCE — на главную">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <defs>
+              <linearGradient id="logoLime" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#F7FEE7"/>
+                <stop offset=".45" stop-color="#A3E635"/>
+                <stop offset="1" stop-color="#65A30D"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 2.5 42.5 13v22L24 45.5 5.5 35V13Z" fill="#0E121A" stroke="url(#logoLime)" stroke-width="2.2"/>
+            <path d="M24 10.5 27.6 18.6l8.9 1.1-6.5 6 1.7 8.7L24 30l-7.7 4.4 1.7-8.7-6.5-6 8.9-1.1Z" fill="url(#logoLime)"/>
+            <path d="M11.5 36.2 36.5 14.8" stroke="#fff" stroke-opacity=".32" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-title"><span class="brand-title__case">CASE</span><span class="brand-title__force">FORCE</span></span>
+          <span class="brand-sub">
+            <span>ВЫБИВАЙ ЛЕГЕНДЫ.</span>
+            <span>СОБИРАЙ ИНВЕНТАРЬ МЕЧТЫ</span>
+          </span>
+        </span>
+      </button>
+
+      <nav class="main-nav" aria-label="Основная навигация">
+        <button class="nav-tab is-active" type="button" id="navCases" data-action="switch-tab" data-tab="cases" aria-current="page">
+          <span class="nav-ico" data-icon="case" aria-hidden="true"></span>
+          <span>Кейсы</span>
+        </button>
+        <button class="nav-tab" type="button" id="navUpgrade" data-action="switch-tab" data-tab="upgrade">
+          <span class="nav-ico" data-icon="upgrade" aria-hidden="true"></span>
+          <span>Апгрейд</span>
+        </button>
+        <button class="nav-tab" type="button" id="navBattles" data-action="switch-tab" data-tab="battles">
+          <span class="nav-emoji" aria-hidden="true">⚔️</span>
+          <span>Батлы</span>
+        </button>
+        <button class="nav-tab" type="button" id="navContracts" data-action="switch-tab" data-tab="contracts">
+          <span class="nav-emoji" aria-hidden="true">📜</span>
+          <span>Контракты</span>
+        </button>
+        <button class="nav-tab" type="button" id="navInventory" data-action="switch-tab" data-tab="inventory">
+          <span class="nav-ico" data-icon="inventory" aria-hidden="true"></span>
+          <span>Инвентарь</span>
+          <span class="nav-badge" id="navInventoryBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="balance-chip" id="balanceChip" aria-live="polite" aria-atomic="true">
+          <span class="balance-ico" data-icon="wallet" aria-hidden="true"></span>
+          <span class="balance-copy">
+            <span class="balance-label">БАЛАНС</span>
+            <strong class="balance-value" id="balanceValue">15 000 ₽</strong>
+          </span>
+        </div>
+        <button class="daily-btn daily-btn--bonus" type="button" id="dailyBonusBtn" data-action="open-daily-bonus" aria-label="Бонус дня">
+          <span class="daily-btn__ico" aria-hidden="true">🎁</span>
+          <span class="daily-btn__copy">
+            <span class="daily-btn__label">Бонус дня</span>
+            <span class="daily-btn__value" id="dailyBonusState">Забрать!</span>
+          </span>
+        </button>
+        <button class="daily-btn daily-btn--quests" type="button" id="dailyQuestsBtn" data-action="open-daily-quests" aria-label="Ежедневные задания">
+          <span class="daily-btn__ico" aria-hidden="true">📋</span>
+          <span class="daily-btn__copy">
+            <span class="daily-btn__label">Задания</span>
+            <span class="daily-btn__value" id="dailyQuestsState">0/4</span>
+          </span>
+          <span class="daily-btn__badge" id="dailyQuestsBadge" hidden>0</span>
+        </button>
+        <button class="btn-topup" type="button" id="topupBtn" data-action="topup" aria-label="Пополнить баланс">
+          <span class="btn-topup__ico" data-icon="plus" aria-hidden="true"></span>
+          <span class="btn-topup__text">Пополнить баланс</span>
+        </button>
+        <button class="icon-btn sound-toggle" type="button" id="soundToggle" data-action="toggle-sound" aria-label="Выключить звук" aria-pressed="true" title="Звук включён">
+          <span class="sound-toggle__ico" data-icon="soundOn" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="live-feed" id="liveFeed" aria-label="Живая лента дропа">
+    <div class="live-feed__inner">
+      <div class="live-feed__head">
+        <div class="live-feed__title-row">
+          <span class="live-feed__title"><span class="live-feed__dot"></span>LIVE ДРОП</span>
+          <span class="live-feed__online" id="liveOnline"><i></i>148 online</span>
+        </div>
+        <div class="live-feed__filters" role="group" aria-label="Фильтр ленты дропа">
+          <button class="live-filter is-active" type="button" data-action="live-filter" data-filter="all" aria-pressed="true">Все</button>
+          <button class="live-filter" type="button" data-action="live-filter" data-filter="top" aria-pressed="false">Топ-дроп</button>
+        </div>
+      </div>
+      <div class="live-feed__rail" id="liveFeedRail" aria-live="off"></div>
+    </div>
+  </section>
+
+  <main class="page">
+    <section class="tab-panel" id="tab-cases" role="tabpanel" aria-labelledby="navCases">
+      <div id="casesRoot"></div>
+    </section>
+
+    <section class="tab-panel" id="tab-upgrade" role="tabpanel" aria-labelledby="navUpgrade" hidden>
+      <div id="upgradeRoot"></div>
+    </section>
+
+    <section class="tab-panel" id="tab-battles" role="tabpanel" aria-labelledby="navBattles" hidden>
+      <div id="battlesRoot"></div>
+    </section>
+
+    <section class="tab-panel" id="tab-contracts" role="tabpanel" aria-labelledby="navContracts" hidden>
+      <div id="contractsRoot"></div>
+    </section>
+
+    <section class="tab-panel" id="tab-inventory" role="tabpanel" aria-labelledby="navInventory" hidden>
+      <div id="inventoryRoot"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-brand"><span class="footer-brand__case">CASE</span><span class="footer-brand__force">FORCE</span></span>
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>Виртуальная валюта и симуляция. Играй ради удовольствия.</span>
+      <span class="price-sync" id="priceSyncStatus" title="Резервные рыночные цены в рублях"><i></i><span id="priceSyncText">Локальный прайс</span></span>
+      <span class="footer-right">Прогресс хранится локально в вашем браузере</span>
+    </div>
+  </footer>
+
+  <div class="fail-flash" id="failFlash" aria-hidden="true"></div>
+  <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="modal-root" id="modalRoot" aria-live="polite"></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/market-sync.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
